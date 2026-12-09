@@ -359,7 +359,7 @@
         // Offer letters have no verify page yet, so the QR code points to the transaction on the blockchain explorer
         const qrLink = verificationLink || `${floBlockchainAPI.current_server}tx/${txid}`
         const introText = isOfferLetter
-          ? "RanchiMall, a Blockchain Incorporated entity at FLO Blockchain address FKNW5eCCp2SnJMJ6pLLpUCvk5hAage8Jtk is pleased to offer an internship to"
+          ? "RanchiMall, a Blockchain Incorporated entity at FLO Blockchain address FKNW5eCCp2SnJMJ6pLLpUCvk5hAage8Jtk\nis pleased to offer an internship to"
           : "RanchiMall, a blockchain incorporated entity certifies that"
         const issuerLabel = isOfferLetter ? "OFFER LETTER ISSUER ADDRESS" : "CERTIFICATE ISSUER ADDRESS"
         const scanText = isOfferLetter ? "Scan to view this offer letter on the blockchain" : "Scan to verify this certificate"
@@ -402,15 +402,16 @@
         certPdf.setFont('times', 'normal');
         certPdf.setFontSize(18);
         certPdf.text(`Issued: ${getFormattedTime(time, 'date-only')}`, 700, 254, { align: 'center' }); // issued date
-        certPdf.text(introText, 700, 310, { align: 'center', maxWidth: 1000 });
+        const yOffset = isOfferLetter ? 16 : 0;
+        certPdf.text(introText, 700, isOfferLetter ? 298 : 310, { align: 'center', maxWidth: 1000, lineHeightFactor: 1.35 });
         certPdf.setFont('times', 'bold');
         certPdf.setFontSize(56);
-        certPdf.text(name.toUpperCase(), 700, 380, { align: 'center' }); // name
+        certPdf.text(name.toUpperCase(), 700, 380 + yOffset, { align: 'center' }); // name
         certPdf.setFont('times', 'normal');
         certPdf.setFontSize(18);
-        certPdf.text("FLO Address", 700, 420, { align: 'center' });
-        certPdf.text(floId, 700, 444, { align: 'center' }); // flo address
-        certPdf.text(remarks, 700, 500, { align: 'center', maxWidth: '1000', lineHeightFactor: 1.5 });
+        certPdf.text("FLO Address", 700, 420 + yOffset, { align: 'center' });
+        certPdf.text(floId, 700, 444 + yOffset, { align: 'center' }); // flo address
+        certPdf.text(remarks, 700, 500 + yOffset, { align: 'center', maxWidth: '1000', lineHeightFactor: 1.5 });
         certPdf.setFontSize(14);
         certPdf.text(issuerLabel, 160, 786);
         certPdf.setFontSize(18);
