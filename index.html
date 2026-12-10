@@ -23,7 +23,7 @@
       rmIncorporationId: "FKNW5eCCp2SnJMJ6pLLpUCvk5hAage8Jtk",
       ribcId: "FDaX363r1ooANA9A2erhehhigNTnidq3o4",
       RM_CertificateIssuer_id: "FFCpiaZi31TpbYw5q5VNk8qJMeDiTLgsrE",
-      RM_OfferLetterIssuer_id: "FTgkwYfxMirtuscgtVL69MBdZr53eGCDes",
+      RM_OfferLetterIssuer_id: "FC2tbYxK5J7GDLiW94DhvfqFLpSjyQDc4F",
     }
   </script>
   <script src="scripts/lib.js"></script>
@@ -356,13 +356,12 @@
       },
       certificate(txid, downloadButton) {
         const { data, time, name, floId, certType, isNewer, certPara, collegeInfo, verificationLink, issuerId, isOfferLetter } = floGlobals.validCerts.get(txid)
-        // Offer letters have no verify page yet, so the QR code points to the transaction on the blockchain explorer
         const qrLink = verificationLink || `${floBlockchainAPI.current_server}tx/${txid}`
         const introText = isOfferLetter
           ? "RanchiMall, a blockchain incorporated entity, makes an offer to"
           : "RanchiMall, a blockchain incorporated entity certifies that"
         const issuerLabel = isOfferLetter ? "OFFER LETTER ISSUER ADDRESS" : "CERTIFICATE ISSUER ADDRESS"
-        const scanText = isOfferLetter ? "Scan to view this offer letter on the blockchain" : "Scan to verify this certificate"
+        const scanText = isOfferLetter ? "Scan to verify this offer letter" : "Scan to verify this certificate"
         let paraSplitWord
         let certificateVerification = ''
         switch (certType) {
@@ -517,9 +516,11 @@
               case "CERTIFICATE OF PARTICIPATION":
                 certificateVerification = 'participationCertificate';
                 break;
+              case "INTERNSHIP OFFER":
+                certificateVerification = 'internOfferLetter';
+                break;
             }
-            // TODO: add the verify page link for offer letters once the verify page supports them
-            const verificationLink = isOfferLetter ? '' : `https://www.ranchimall.net/verify/?${certificateVerification}=${txid}`
+            const verificationLink = certificateVerification ? `https://www.ranchimall.net/verify/?${certificateVerification}=${txid}` : ''
             const btcId = btcOperator.convert.legacy2bech(floId)
             floGlobals.validCerts.set(txid, { name, ...tx, floId, btcId, certType, isNewer, certPara, collegeInfo, verificationLink, issuerId, isOfferLetter })
           }
