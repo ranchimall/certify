@@ -355,11 +355,11 @@
         `;
       },
       certificate(txid, downloadButton) {
-        const { data, time, name, floId, certType, isNewer, certPara, verificationLink, issuerId, isOfferLetter } = floGlobals.validCerts.get(txid)
+        const { data, time, name, floId, certType, isNewer, certPara, collegeInfo, verificationLink, issuerId, isOfferLetter } = floGlobals.validCerts.get(txid)
         // Offer letters have no verify page yet, so the QR code points to the transaction on the blockchain explorer
         const qrLink = verificationLink || `${floBlockchainAPI.current_server}tx/${txid}`
         const introText = isOfferLetter
-          ? "RanchiMall, a Blockchain Incorporated entity at FLO Blockchain address FKNW5eCCp2SnJMJ6pLLpUCvk5hAage8Jtk\nis pleased to offer an internship to"
+          ? "RanchiMall, a blockchain incorporated entity, makes an offer to"
           : "RanchiMall, a blockchain incorporated entity certifies that"
         const issuerLabel = isOfferLetter ? "OFFER LETTER ISSUER ADDRESS" : "CERTIFICATE ISSUER ADDRESS"
         const scanText = isOfferLetter ? "Scan to view this offer letter on the blockchain" : "Scan to verify this certificate"
@@ -402,16 +402,18 @@
         certPdf.setFont('times', 'normal');
         certPdf.setFontSize(18);
         certPdf.text(`Issued: ${getFormattedTime(time, 'date-only')}`, 700, 254, { align: 'center' }); // issued date
-        const yOffset = isOfferLetter ? 16 : 0;
-        certPdf.text(introText, 700, isOfferLetter ? 298 : 310, { align: 'center', maxWidth: 1000, lineHeightFactor: 1.35 });
+        certPdf.text(introText, 700, 310, { align: 'center', maxWidth: 1000 });
         certPdf.setFont('times', 'bold');
         certPdf.setFontSize(56);
-        certPdf.text(name.toUpperCase(), 700, 380 + yOffset, { align: 'center' }); // name
+        certPdf.text(name.toUpperCase(), 700, 380, { align: 'center' }); // name
         certPdf.setFont('times', 'normal');
         certPdf.setFontSize(18);
-        certPdf.text("FLO Address", 700, 420 + yOffset, { align: 'center' });
-        certPdf.text(floId, 700, 444 + yOffset, { align: 'center' }); // flo address
-        certPdf.text(remarks, 700, 500 + yOffset, { align: 'center', maxWidth: '1000', lineHeightFactor: 1.5 });
+        certPdf.text("FLO Address", 700, 420, { align: 'center' });
+        certPdf.text(floId, 700, 444, { align: 'center' }); // flo address
+        if (collegeInfo) {
+          certPdf.text(collegeInfo, 700, 472, { align: 'center', maxWidth: 1000 });
+        }
+        certPdf.text(remarks, 700, collegeInfo ? 516 : 500, { align: 'center', maxWidth: '1000', lineHeightFactor: 1.5 });
         certPdf.setFontSize(14);
         certPdf.text(issuerLabel, 160, 786);
         certPdf.setFontSize(18);
@@ -460,7 +462,7 @@
         sentOnly: true,
         tx: true,
         receivers: [floGlobals.rmIncorporationId, floGlobals.ribcId],
-        filter: d => d.startsWith('OFFER LETTER')
+        filter: d => d.startsWith('OFFER LETTER') || d.startsWith('INTERNSHIP OFFER')
       })
       return new Promise((resolve, reject) => {
         // a failure in the offer letter lookup should not hide the certificates
@@ -472,11 +474,22 @@
           for (const { tx, isOfferLetter, issuerId } of items) {
             const { time, txid } = tx;
             const floData = tx.data;
-            let name, floId, certType, certPara = ''
+            let name, floId, certType, certPara = '', collegeInfo = ''
             let isNewer = true
             // check if certificates are of newer format
             if (floData.includes('|')) {
-              [certType, floId, name, certPara] = floData.split('|')
+              const parts = floData.split('|')
+              if (isOfferLetter && parts.length >= 6) {
+                certType = parts[0]
+                floId = parts[1]
+                name = parts[2]
+                collegeInfo = `${parts[3].trim()} | ${parts[4].trim()}`
+                certPara = parts.slice(5).join('|')
+              } else if (isOfferLetter && parts.length === 5) {
+                [certType, floId, name, collegeInfo, certPara] = parts
+              } else {
+                [certType, floId, name, certPara] = parts
+              }
             } else {
               // offer letters only exist in the newer, pipe separated format
               if (isOfferLetter) continue;
@@ -504,7 +517,7 @@
             // TODO: add the verify page link for offer letters once the verify page supports them
             const verificationLink = isOfferLetter ? '' : `https://www.ranchimall.net/verify/?${certificateVerification}=${txid}`
             const btcId = btcOperator.convert.legacy2bech(floId)
-            floGlobals.validCerts.set(txid, { name, ...tx, floId, btcId, certType, isNewer, certPara, verificationLink, issuerId, isOfferLetter })
+            floGlobals.validCerts.set(txid, { name, ...tx, floId, btcId, certType, isNewer, certPara, collegeInfo, verificationLink, issuerId, isOfferLetter })
           }
           resolve()
         }).catch(err => {
