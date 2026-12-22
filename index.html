@@ -456,6 +456,7 @@
     floGlobals.validCerts = new Map()
     const REVOKED_TXIDS = new Set([
       "629e3282253791da9326a47dca4801d5bcc2108509554c2fe9f2a336a6b2ecf8",
+      "b401658ae7f6bf6fc78cfc21352c5d8d7efab8bf5ccb7bc6a1dc9e6e7f47cce3",
     ])
     function readTx() {
       const certificatesRead = floBlockchainAPI.readData(floGlobals.RM_CertificateIssuer_id, {
